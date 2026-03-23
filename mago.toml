@@ -69,88 +69,88 @@ permit    = ["App\\Application\\**", "@native", "@psr", "@framework"]
 
 # --- Controller は必ず final + 名前が "Controller" で終わること ---
 [[guard.structural.rules]]
-on             = "App\\Presentation\\Controller\\**"
-target         = "class"
-must_be_final  = true
-must_be_named  = "*Controller"
-reason         = "Controller クラスは final かつ名前が Controller で終わる必要があります"
+on            = "App\\Presentation\\Controller\\**"
+target        = "class"
+must-be-final = true
+must-be-named = "*Controller"
+reason        = "Controller クラスは final かつ名前が Controller で終わる必要があります"
 
 # --- Application Service は必ず final + 名前が "Service" で終わること ---
 [[guard.structural.rules]]
-on             = "App\\Application\\Service\\**"
-target         = "class"
-must_be_final  = true
-must_be_named  = "*Service"
-reason         = "Application Service クラスは final かつ名前が Service で終わる必要があります"
+on            = "App\\Application\\Service\\**"
+target        = "class"
+must-be-final = true
+must-be-named = "*Service"
+reason        = "Application Service クラスは final かつ名前が Service で終わる必要があります"
 
 # --- Application UseCase は必ず final + 名前が "UseCase" で終わること ---
 [[guard.structural.rules]]
-on             = "App\\Application\\UseCase\\**"
-target         = "class"
-must_be_final  = true
-must_be_named  = "*UseCase"
-reason         = "UseCase クラスは final かつ名前が UseCase で終わる必要があります"
+on            = "App\\Application\\UseCase\\**"
+target        = "class"
+must-be-final = true
+must-be-named = "*UseCase"
+reason        = "UseCase クラスは final かつ名前が UseCase で終わる必要があります"
 
 # --- Domain Repository インターフェースは名前が "Repository" で終わること ---
 [[guard.structural.rules]]
 on            = "App\\Domain\\**\\Repository\\**"
 target        = "interface"
-must_be_named = "*Repository"
+must-be-named = "*Repository"
 reason        = "Repository インターフェースは名前が Repository で終わる必要があります"
 
 # --- Infrastructure Repository 実装は final + 名前が "Repository" で終わること ---
 [[guard.structural.rules]]
 on             = "App\\Infrastructure\\Repository\\**"
 target         = "class"
-must_be_final  = true
-must_be_named  = "*Repository"
-must_implement = "App\\Domain\\**\\Repository\\**"
+must-be-final  = true
+must-be-named  = "*Repository"
+must-implement = "App\\Domain\\**\\Repository\\**"
 reason         = "Repository 実装は final かつドメインの Repository インターフェースを実装する必要があります"
 
 # --- Domain Value Object は readonly + final であること ---
 [[guard.structural.rules]]
-on               = "App\\Domain\\**\\ValueObject\\**"
-target           = "class"
-must_be_final    = true
-must_be_readonly = true
-reason           = "Value Object は final readonly クラスである必要があります"
+on              = "App\\Domain\\**\\ValueObject\\**"
+target          = "class"
+must-be-final   = true
+must-be-readonly = true
+reason          = "Value Object は final readonly クラスである必要があります"
 
 # --- Domain Entity は readonly であること ---
 [[guard.structural.rules]]
-on               = "App\\Domain\\**\\Entity\\**"
-target           = "class"
-must_be_readonly = true
-reason           = "Entity は readonly クラスである必要があります"
+on              = "App\\Domain\\**\\Entity\\**"
+target          = "class"
+must-be-readonly = true
+reason          = "Entity は readonly クラスである必要があります"
 
 # --- Domain Event は final + readonly + 名前が "Event" で終わること ---
 [[guard.structural.rules]]
-on               = "App\\Domain\\**\\Event\\**"
-target           = "class"
-must_be_final    = true
-must_be_readonly = true
-must_be_named    = "*Event"
-reason           = "Domain Event は final readonly かつ名前が Event で終わる必要があります"
+on              = "App\\Domain\\**\\Event\\**"
+target          = "class"
+must-be-final   = true
+must-be-readonly = true
+must-be-named   = "*Event"
+reason          = "Domain Event は final readonly かつ名前が Event で終わる必要があります"
 
 # --- Domain Exception は名前が "Exception" で終わること ---
 [[guard.structural.rules]]
 on            = "App\\Domain\\**\\Exception\\**"
 target        = "class"
-must_be_named = "*Exception"
+must-be-named = "*Exception"
 reason        = "Domain Exception は名前が Exception で終わる必要があります"
 
 # --- Infrastructure の DTO は final + readonly + 名前が "Dto" で終わること ---
 [[guard.structural.rules]]
-on               = "App\\Infrastructure\\Dto\\**"
-target           = "class"
-must_be_final    = true
-must_be_readonly = true
-must_be_named    = "*Dto"
-reason           = "DTO は final readonly かつ名前が Dto で終わる必要があります"
+on              = "App\\Infrastructure\\Dto\\**"
+target          = "class"
+must-be-final   = true
+must-be-readonly = true
+must-be-named   = "*Dto"
+reason          = "DTO は final readonly かつ名前が Dto で終わる必要があります"
 
 # --- Domain の Enum は Domain レイヤー内のみ ---
 [[guard.structural.rules]]
 on      = "App\\Domain\\**\\Enum\\**"
-must_be = ["enum"]
+must-be = ["enum"]
 reason  = "Domain\\Enum 名前空間には列挙型のみ配置できます"
 
 # =============================================================================
