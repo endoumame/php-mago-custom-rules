@@ -1,0 +1,211 @@
+php-version = "8.3"
+
+# =============================================================================
+# ソースコード設定
+# =============================================================================
+[source]
+paths = ["src"]
+includes = ["vendor"]
+excludes = ["vendor/bin"]
+
+# =============================================================================
+# Guard: アーキテクチャ境界の強制
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. Perimeter Guard: ディレクトリ（レイヤー）の依存関係を制限
+# -----------------------------------------------------------------------------
+# DDD レイヤードアーキテクチャを想定:
+#   Domain → 何にも依存しない（最もコアな層）
+#   Application → Domain のみに依存可
+#   Infrastructure → Domain, Application に依存可
+#   Presentation → Application に依存可（Domain を直接参照しない）
+#
+# layering は「内側 → 外側」の順に定義する。
+# 上位（左側）のレイヤーは、下位（右側）のレイヤーに依存してはならない。
+# =============================================================================
+
+[guard.perimeter]
+layering = [
+    "App\\Domain",
+    "App\\Application",
+    "App\\Infrastructure",
+    "App\\Presentation",
+]
+
+# レイヤーエイリアス: 許可する外部依存をグループ化
+[guard.perimeter.layers]
+native    = ["@native"]
+psr       = ["Psr\\**"]
+framework = ["Symfony\\**", "Doctrine\\**", "Laravel\\**", "Illuminate\\**"]
+
+# --- Domain レイヤーの依存ルール ---
+# Domain は native（PHP 標準）のみ許可。外部ライブラリ・他レイヤーへの依存を禁止。
+[[guard.perimeter.rules]]
+namespace = "App\\Domain\\**"
+permit    = ["@native"]
+
+# --- Application レイヤーの依存ルール ---
+# Application は Domain + native + PSR インターフェースのみ許可。
+[[guard.perimeter.rules]]
+namespace = "App\\Application\\**"
+permit    = ["App\\Domain\\**", "@native", "@psr"]
+
+# --- Infrastructure レイヤーの依存ルール ---
+# Infrastructure は Domain, Application, native, PSR, フレームワークに依存可。
+[[guard.perimeter.rules]]
+namespace = "App\\Infrastructure\\**"
+permit    = ["App\\Domain\\**", "App\\Application\\**", "@native", "@psr", "@framework"]
+
+# --- Presentation レイヤーの依存ルール ---
+# Presentation は Application, native, PSR, フレームワークに依存可。Domain を直接参照しない。
+[[guard.perimeter.rules]]
+namespace = "App\\Presentation\\**"
+permit    = ["App\\Application\\**", "@native", "@psr", "@framework"]
+
+# -----------------------------------------------------------------------------
+# 2. Structural Guard: クラス命名規則・修飾子の強制
+# -----------------------------------------------------------------------------
+
+# --- Controller は必ず final + 名前が "Controller" で終わること ---
+[[guard.structural.rules]]
+on             = "App\\Presentation\\Controller\\**"
+target         = "class"
+must_be_final  = true
+must_be_named  = "*Controller"
+reason         = "Controller クラスは final かつ名前が Controller で終わる必要があります"
+
+# --- Application Service は必ず final + 名前が "Service" で終わること ---
+[[guard.structural.rules]]
+on             = "App\\Application\\Service\\**"
+target         = "class"
+must_be_final  = true
+must_be_named  = "*Service"
+reason         = "Application Service クラスは final かつ名前が Service で終わる必要があります"
+
+# --- Application UseCase は必ず final + 名前が "UseCase" で終わること ---
+[[guard.structural.rules]]
+on             = "App\\Application\\UseCase\\**"
+target         = "class"
+must_be_final  = true
+must_be_named  = "*UseCase"
+reason         = "UseCase クラスは final かつ名前が UseCase で終わる必要があります"
+
+# --- Domain Repository インターフェースは名前が "Repository" で終わること ---
+[[guard.structural.rules]]
+on            = "App\\Domain\\**\\Repository\\**"
+target        = "interface"
+must_be_named = "*Repository"
+reason        = "Repository インターフェースは名前が Repository で終わる必要があります"
+
+# --- Infrastructure Repository 実装は final + 名前が "Repository" で終わること ---
+[[guard.structural.rules]]
+on             = "App\\Infrastructure\\Repository\\**"
+target         = "class"
+must_be_final  = true
+must_be_named  = "*Repository"
+must_implement = "App\\Domain\\**\\Repository\\**"
+reason         = "Repository 実装は final かつドメインの Repository インターフェースを実装する必要があります"
+
+# --- Domain Value Object は readonly + final であること ---
+[[guard.structural.rules]]
+on               = "App\\Domain\\**\\ValueObject\\**"
+target           = "class"
+must_be_final    = true
+must_be_readonly = true
+reason           = "Value Object は final readonly クラスである必要があります"
+
+# --- Domain Entity は readonly であること ---
+[[guard.structural.rules]]
+on               = "App\\Domain\\**\\Entity\\**"
+target           = "class"
+must_be_readonly = true
+reason           = "Entity は readonly クラスである必要があります"
+
+# --- Domain Event は final + readonly + 名前が "Event" で終わること ---
+[[guard.structural.rules]]
+on               = "App\\Domain\\**\\Event\\**"
+target           = "class"
+must_be_final    = true
+must_be_readonly = true
+must_be_named    = "*Event"
+reason           = "Domain Event は final readonly かつ名前が Event で終わる必要があります"
+
+# --- Domain Exception は名前が "Exception" で終わること ---
+[[guard.structural.rules]]
+on            = "App\\Domain\\**\\Exception\\**"
+target        = "class"
+must_be_named = "*Exception"
+reason        = "Domain Exception は名前が Exception で終わる必要があります"
+
+# --- Infrastructure の DTO は final + readonly + 名前が "Dto" で終わること ---
+[[guard.structural.rules]]
+on               = "App\\Infrastructure\\Dto\\**"
+target           = "class"
+must_be_final    = true
+must_be_readonly = true
+must_be_named    = "*Dto"
+reason           = "DTO は final readonly かつ名前が Dto で終わる必要があります"
+
+# --- Domain の Enum は Domain レイヤー内のみ ---
+[[guard.structural.rules]]
+on      = "App\\Domain\\**\\Enum\\**"
+must_be = ["enum"]
+reason  = "Domain\\Enum 名前空間には列挙型のみ配置できます"
+
+# =============================================================================
+# 3. Linter: コード品質ルール
+# =============================================================================
+[linter]
+
+[linter.rules]
+# --- 有効化（デフォルト無効のルール） ---
+no-variable-variable      = { enabled = true }
+no-redundant-readonly      = { enabled = true }
+no-redundant-use           = { enabled = true }
+sensitive-parameter        = { enabled = true }
+
+# --- strict_types を強制 ---
+strict-declarations        = { enabled = true, level = "error" }
+
+# --- 複雑度の閾値 ---
+cyclomatic-complexity      = { threshold = 10 }
+
+# --- ファイル名 = クラス名 の一致を強制 ---
+file-name                  = { enabled = true, level = "error" }
+
+# --- 1ファイル1クラスを強制 ---
+single-class-per-file      = { enabled = true, level = "error" }
+
+# =============================================================================
+# 4. Analyzer: 静的解析設定
+# =============================================================================
+# 完全コンストラクタの強制に関連する設定
+# =============================================================================
+[analyzer]
+# 未使用の式を検出
+find-unused-expressions             = true
+# 未使用の定義を検出
+find-unused-definitions             = true
+# デッドコードを解析
+analyze-dead-code                   = true
+# override 属性の欠落をチェック
+check-missing-override              = true
+# 未使用のパラメータを検出
+find-unused-parameters              = true
+# 型ヒントの欠落をチェック（完全コンストラクタの補助）
+check-missing-type-hints            = true
+# クロージャの型ヒント欠落をチェック
+check-closure-missing-type-hints    = true
+# アロー関数の型ヒント欠落をチェック
+check-arrow-function-missing-type-hints = true
+# use 文のチェック
+check-use-statements                = true
+# boolean リテラル比較の禁止
+no-boolean-literal-comparison       = true
+# 厳密なリストインデックスチェック
+strict-list-index-checks            = true
+# 未定義の可能性のある配列キーを許可しない
+allow-possibly-undefined-array-keys = false
+# 存在チェックを信頼しない
+trust-existence-checks              = false
